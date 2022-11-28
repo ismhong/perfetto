@@ -336,6 +336,16 @@ std::string ProcessStatsDataSource::ReadProcPidFile(int32_t pid,
   return contents;
 }
 
+std::string ProcessStatsDataSource::ReadProcWebOSPidFile(int32_t pid,
+                                                    const std::string& type) {
+  base::StackString<128> path("/proc/%s/%" PRId32, type.c_str(), pid);
+  std::string contents;
+  contents.reserve(4096);
+  if (!base::ReadFile(path.c_str(), &contents))
+    return "";
+  return contents;
+}
+
 std::string ProcessStatsDataSource::ReadProcStatusEntry(const std::string& buf,
                                                         const char* key) {
   auto begin = buf.find(key);
@@ -466,6 +476,26 @@ void ProcessStatsDataSource::WriteAllProcessStats() {
       if (counter != cached.oom_score_adj) {
         GetOrCreateStatsProcess(pid)->set_oom_score_adj(counter);
         cached.oom_score_adj = counter;
+      }
+    }
+
+    std::string gpu_kb_string = ReadProcWebOSPidFile(pid, "gpu");
+    if (!gpu_kb_string.empty()) {
+      CachedProcessStats& cached = process_stats_cache_[pid];
+      auto counter = ToU32(gpu_kb_string.c_str()) * 4;
+      if (counter != cached.gpu_kb) {
+        GetOrCreateStatsProcess(pid)->set_gpu_kb(counter);
+        cached.gpu_kb = counter;
+      }
+    }
+
+    std::string um_kb_string = ReadProcWebOSPidFile(pid, "um");
+    if (!um_kb_string.empty()) {
+      CachedProcessStats& cached = process_stats_cache_[pid];
+      auto counter = ToU32(um_kb_string.c_str()) * 4;
+      if (counter != cached.um_kb) {
+        GetOrCreateStatsProcess(pid)->set_um_kb(counter);
+        cached.um_kb = counter;
       }
     }
 

@@ -153,6 +153,10 @@ SystemProbesParser::SystemProbesParser(TraceProcessorContext* context)
       context->storage->InternString("mem.rss.watermark");
   proc_stats_process_names_[ProcessStats::Process::kOomScoreAdjFieldNumber] =
       oom_score_adj_id_;
+  proc_stats_process_names_[ProcessStats::Process::kGpuKbFieldNumber] =
+      context->storage->InternString("mem.gpu");
+  proc_stats_process_names_[ProcessStats::Process::kUmKbFieldNumber] =
+      context->storage->InternString("mem.um");
 }
 
 void SystemProbesParser::ParseDiskStats(int64_t ts, ConstBytes blob) {

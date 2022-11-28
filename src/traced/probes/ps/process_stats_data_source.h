@@ -73,6 +73,7 @@ class ProcessStatsDataSource : public ProbesDataSource {
   // Virtual for testing.
   virtual base::ScopedDir OpenProcDir();
   virtual std::string ReadProcPidFile(int32_t pid, const std::string& file);
+  virtual std::string ReadProcWebOSPidFile(int32_t pid, const std::string& file);
 
  private:
   struct CachedProcessStats {
@@ -88,6 +89,10 @@ class ProcessStatsDataSource : public ProbesDataSource {
 
     // ctime + stime from /proc/pid/stat
     uint64_t cpu_time = std::numeric_limits<uint64_t>::max();
+
+    // WebOS GPU/UM memory usage
+    uint32_t gpu_kb = std::numeric_limits<uint32_t>::max();
+    uint32_t um_kb = std::numeric_limits<uint32_t>::max();
   };
 
   // Common functions.
